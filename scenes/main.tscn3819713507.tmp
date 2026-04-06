@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dkbjq03ablooe"]
+
+[ext_resource type="Script" uid="uid://c5mxlrc78cjr4" path="res://scenes/main.gd" id="1_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://c4fwe1afhpwwl" path="res://scenes/ui/main_menu.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://bjxaba73b3x2c" path="res://scenes/world/world.tscn" id="3_sugp2"]
+
+[node name="Main" type="Node" unique_id=61474583]
+script = ExtResource("1_0wfyh")
+
+[node name="MainMenu" parent="." unique_id=27166306 instance=ExtResource("1_o5qli")]
+
+[node name="world" parent="." unique_id=1630853587 instance=ExtResource("3_sugp2")]
+
+[editable path="world"]

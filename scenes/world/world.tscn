@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://bjxaba73b3x2c"]
+
+[ext_resource type="Script" uid="uid://c5ap5qse3f1j2" path="res://scenes/world/world.gd" id="1_1fp7r"]
+[ext_resource type="Texture2D" uid="uid://b6wpuoxhxli4r" path="res://icon.svg" id="1_dphjl"]
+[ext_resource type="PackedScene" uid="uid://dfvka01ff0s21" path="res://scenes/player/player.tscn" id="2_1fp7r"]
+[ext_resource type="Script" uid="uid://bwgsrvmua88ur" path="res://scripts/terrain_server.gd" id="4_6m72w"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dphjl"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_sl2e5"]
+sky_material = SubResource("ProceduralSkyMaterial_dphjl")
+
+[sub_resource type="Environment" id="Environment_1fp7r"]
+background_mode = 2
+sky = SubResource("Sky_sl2e5")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sl2e5"]
+albedo_texture = ExtResource("1_dphjl")
+uv1_triplanar = true
+
+[sub_resource type="VoxelGeneratorFlat" id="VoxelGeneratorFlat_1fp7r"]
+
+[sub_resource type="VoxelMesherTransvoxel" id="VoxelMesherTransvoxel_6m72w"]
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_1fp7r"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_6m72w"]
+size = Vector2(100, 100)
+
+[node name="world" type="Node3D" unique_id=1630853587 groups=["world"]]
+script = ExtResource("1_1fp7r")
+player_scene = ExtResource("2_1fp7r")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1025140750]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1538862795]
+environment = SubResource("Environment_1fp7r")
+
+[node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=1820045349 groups=["VoxelTerrain"]]
+material_override = SubResource("StandardMaterial3D_sl2e5")
+area_edit_notification_enabled = true
+generator = SubResource("VoxelGeneratorFlat_1fp7r")
+mesher = SubResource("VoxelMesherTransvoxel_6m72w")
+unique_name_in_owner = true
+script = ExtResource("4_6m72w")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=523657587]
+_spawnable_scenes = PackedStringArray("uid://dfvka01ff0s21")
+spawn_path = NodePath("../Players")
+
+[node name="Players" type="Node" parent="." unique_id=78378611]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=897664588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44992638, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=433544814]
+shape = SubResource("WorldBoundaryShape3D_1fp7r")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1931970103]
+mesh = SubResource("PlaneMesh_6m72w")

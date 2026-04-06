@@ -1,0 +1,130 @@
+extends CharacterBody3D
+
+var speed
+const WALK_SPEED = 5.0
+const SPRINT_SPEED = 8.0
+const JUMP_VELOCITY = 4.8
+const SENSITIVITY = 0.004
+
+# Bob variables
+const BOB_FREQ = 2.4
+const BOB_AMP = 0.08
+var t_bob = 0.0
+
+# FOV variables
+const BASE_FOV = 75.0
+const FOV_CHANGE = 1.5
+
+var gravity = 9.8
+
+@onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
+@onready var dig_marker: Marker3D = $Head/Camera3D/DigMarker
+@onready var voxel_viewer: VoxelViewer = $VoxelViewer
+
+@export var terrain : NodePath
+
+# Terrain
+#var voxel_terrain: VoxelTerrain
+var voxel_tool: VoxelTool
+
+func _enter_tree() -> void:
+	set_multiplayer_authority(name.to_int())
+
+func _ready():
+	add_to_group("Player")
+
+	camera.current = is_multiplayer_authority()
+
+	#print("[PLAYER] :: _ready :: setting terrain", get_node(terrain))
+	#var voxel_terrain : VoxelTerrain = get_node(terrain)
+	#print("[PLAYER] :: _ready :: voxel_terrain is ", voxel_terrain)
+	var voxel_terrain = get_tree().get_first_node_in_group("VoxelTerrain")
+	voxel_tool = voxel_terrain.get_voxel_tool()
+	
+	# Needed
+	voxel_viewer.set_network_peer_id(multiplayer.get_unique_id())
+
+	print("[PLAYER] ready, authority: ", is_multiplayer_authority(),
+		  " id: ", multiplayer.get_unique_id())
+	
+	# Needed for client by voxel
+	if multiplayer.get_unique_id() == 1:
+		voxel_viewer.requires_data_block_notifications = true
+
+
+func _unhandled_input(event):
+	if not is_multiplayer_authority():
+		return  # only handle input for owned player
+	if event is InputEventMouseMotion:
+		head.rotate_y(-event.relative.x * SENSITIVITY)
+		camera.rotate_x(-event.relative.y * SENSITIVITY)
+		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-90), deg_to_rad(90))
+
+
+func _physics_process(delta):
+	if not is_multiplayer_authority():
+		return  # only simulate physics for owned player
+
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	if Input.is_action_pressed("sprint"):
+		speed = SPRINT_SPEED
+	else:
+		speed = WALK_SPEED
+
+	var input_dir = Input.get_vector("left", "right", "up", "down")
+	var direction = (head.transform.basis * transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if is_on_floor():
+		if direction:
+			velocity.x = direction.x * speed
+			velocity.z = direction.z * speed
+		else:
+			velocity.x = lerp(velocity.x, direction.x * speed, delta * 7.0)
+			velocity.z = lerp(velocity.z, direction.z * speed, delta * 7.0)
+	else:
+		velocity.x = lerp(velocity.x, direction.x * speed, delta * 3.0)
+		velocity.z = lerp(velocity.z, direction.z * speed, delta * 3.0)
+
+	t_bob += delta * velocity.length() * float(is_on_floor())
+	camera.transform.origin = _headbob(t_bob)
+
+	var velocity_clamped = clamp(velocity.length(), 0.5, SPRINT_SPEED * 2)
+	var target_fov = BASE_FOV + FOV_CHANGE * velocity_clamped
+	camera.fov = lerp(camera.fov, target_fov, delta * 8.0)
+
+	move_and_slide()
+
+	if Input.is_action_just_pressed("dig"):
+		voxel_tool.mode = VoxelTool.MODE_REMOVE
+		voxel_tool.do_sphere(dig_marker.global_position, 2.0)
+
+	elif Input.is_action_just_pressed("quit"):
+		get_tree().quit()
+
+func _headbob(time) -> Vector3:
+	var pos = Vector3.ZERO
+	pos.y = sin(time * BOB_FREQ) * BOB_AMP
+	pos.x = cos(time * BOB_FREQ / 2) * BOB_AMP
+	return pos
+
+"""
+func try_dig(voxel_pos: Vector3i):
+	if not is_multiplayer_authority():
+		return
+	request_dig.rpc_id(1, voxel_pos)
+
+@rpc("any_peer", "call_local", "reliable")
+func request_dig(voxel_pos: Vector3i):
+	if not multiplayer.is_server():
+		return
+	confirm_dig.rpc(voxel_pos)
+
+@rpc("authority", "call_local", "reliable")
+func confirm_dig(voxel_pos: Vector3i):
+	print(voxel_pos)
+"""
