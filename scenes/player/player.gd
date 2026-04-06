@@ -100,11 +100,31 @@ func _physics_process(delta):
 	move_and_slide()
 
 	if Input.is_action_just_pressed("dig"):
-		voxel_tool.mode = VoxelTool.MODE_REMOVE
-		voxel_tool.do_sphere(dig_marker.global_position, 2.0)
+		#voxel_tool.mode = VoxelTool.MODE_REMOVE
+		#voxel_tool.do_sphere(dig_marker.global_position, 2.0)
+		print("[PLAYER]::dig_marker.global_position::", dig_marker.global_position, type_string(typeof(dig_marker.global_position)))
+		try_dig(dig_marker.global_position)
+		
 
 	elif Input.is_action_just_pressed("quit"):
 		get_tree().quit()
+		
+	# send data to server
+	#update_server.rpc_id(1, global_position, rotation.y, velocity)
+	var mp := get_tree().get_multiplayer()
+	if mp.has_multiplayer_peer():
+		# Broadcast our position to other peers.
+		# Note, for other peers, this is a different script (remote_character.gd).
+		rpc(&"receive_position", position)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func receive_position(_unused_pos: Vector3):
+	# We currently don't expect this to be called. The actual targetted script is different.
+	# I had to define it otherwise Godot throws a lot of errors everytime I call the RPC...
+	#push_error("Didn't expect to receive RPC position")
+	pass
+	# Don't know why I need this but without the player is not sync
 
 func _headbob(time) -> Vector3:
 	var pos = Vector3.ZERO
@@ -112,19 +132,36 @@ func _headbob(time) -> Vector3:
 	pos.x = cos(time * BOB_FREQ / 2) * BOB_AMP
 	return pos
 
-"""
-func try_dig(voxel_pos: Vector3i):
+
+func try_dig(voxel_pos: Vector3):
+	print("[PLAYER]::try_dig::is_multiplayer_authority: ", is_multiplayer_authority())
 	if not is_multiplayer_authority():
 		return
+	# The client sends the 'request' to the Server (ID 1)
+	print("[PLAYER]::try_dig::before request_dig")
 	request_dig.rpc_id(1, voxel_pos)
+	print("[PLAYER]::try_dig::after request_dig")
 
 @rpc("any_peer", "call_local", "reliable")
-func request_dig(voxel_pos: Vector3i):
+func request_dig(voxel_pos: Vector3):
+	print("[PLAYER]::request_dig::multiplayer.is_server(): ", multiplayer.is_server())
+	# 1. VALIDATION
+	# This runs ONLY on the Server
 	if not multiplayer.is_server():
 		return
+	
+	# 2. APPLY TO TERRAIN
+	voxel_tool.mode = VoxelTool.MODE_REMOVE
+	var size :float = 2.0
+	voxel_tool.do_sphere(voxel_pos, size)
+	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
+	
+	# 3. BROADCAST
 	confirm_dig.rpc(voxel_pos)
 
 @rpc("authority", "call_local", "reliable")
 func confirm_dig(voxel_pos: Vector3i):
+	# This runs on EVERYONE (Host and all Clients)
+	# Use this to play a particle effect or sound at the location
 	print(voxel_pos)
-"""
+	

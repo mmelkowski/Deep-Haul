@@ -1,11 +1,11 @@
 extends Node3D
 
-@onready var spawner: MultiplayerSpawner = $MultiplayerSpawner
-@onready var players_root: Node = $Players
-@onready var voxel_terrain: VoxelTerrain = %VoxelTerrain
-@onready var _light : DirectionalLight3D = $DirectionalLight3D
-@onready var _characters_container : Node = $Players
-@export var player_scene: PackedScene
+#@onready var spawner: MultiplayerSpawner = $MultiplayerSpawner
+#@onready var players_root: Node = $Players
+#@onready var voxel_terrain: VoxelTerrain = %VoxelTerrain
+#@onready var _light : DirectionalLight3D = $DirectionalLight3D
+#@onready var _characters_container : Node = $Players
+#@export var player_scene: PackedScene
 
 
 func _ready():

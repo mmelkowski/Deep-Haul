@@ -75,7 +75,7 @@ func _on_host_pressed() -> void:
 	var synchronizer := VoxelTerrainMultiplayerSynchronizer.new()
 	_terrain.add_child(synchronizer)
 	
-	_spawn_character(SERVER_PEER_ID, Vector3(0, 64, 0))
+	_spawn_character(SERVER_PEER_ID, Vector3(0, 8, 0))
 	
 	main_menu.hide()
 	_logger.debug("[MAIN] _on_host_pressed -> end")
@@ -176,7 +176,7 @@ func _on_peer_connected(new_peer_id: int):
 	if _network_mode == NETWORK_MODE_HOST:
 		_logger.debug("[MAIN]::_on_peer_connected:: in _network_mode == NETWORK_MODE_HOST")
 		# Spawn own character
-		var new_character = _spawn_remote_character(new_peer_id, Vector3(0, 64, 0))
+		var new_character = _spawn_remote_character(new_peer_id, Vector3(0, 8, 0))
 		_logger.debug(str("Sending own character to ", new_peer_id))
 		rpc_id(new_peer_id, &"receive_own_character", new_peer_id, new_character.position)
 
@@ -237,6 +237,7 @@ func _save_world():
 	#_terrain.save_modified_blocks()
 	pass # for now no need to save
 
+
 func _spawn_character(peer_id: int, pos: Vector3) -> Node3D:
 	_logger.debug("[MAIN] _spawn_character -> Start")
 	var node_name = str(peer_id)
@@ -257,12 +258,15 @@ func _spawn_character(peer_id: int, pos: Vector3) -> Node3D:
 func _spawn_remote_character(peer_id: int, pos: Vector3) -> Node3D:
 	_logger.debug("[MAIN] _spawn_remote_character -> Start")
 	var node_name = str(peer_id)
+
 	if _characters_container.has_node(node_name):
 		_logger.debug(str("Remote character ", peer_id, " already created"))
 		return null
+
 	var character := RemoteCharacterScene.instantiate()
 	character.position = pos
 	character.name = str(peer_id)
+
 	if _network_mode == NETWORK_MODE_HOST:
 		# The server is authoritative on voxel terrain, so it needs a viewer to load terrain
 		# around each character. We'll also tell which peer ID it uses, so the terrain knows which
