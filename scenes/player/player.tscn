@@ -24,6 +24,7 @@ properties/3/spawn = true
 properties/3/replication_mode = 1
 
 [node name="Player" type="CharacterBody3D" unique_id=2146383917]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
 script = ExtResource("1_8afob")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1855993972]
@@ -40,7 +41,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6091309, 0)
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=1242349806]
 
 [node name="DigMarker" type="Marker3D" parent="Head/Camera3D" unique_id=1126713377]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 
 [node name="PickAxe" type="MeshInstance3D" parent="Head/Camera3D" unique_id=1586437853]
 transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 1.05, 0.4, -0.60913086, -0.39999998)

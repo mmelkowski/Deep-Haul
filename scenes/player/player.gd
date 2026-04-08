@@ -142,13 +142,44 @@ func _headbob(time) -> Vector3:
 	return pos
 
 
-func try_dig(voxel_pos: Vector3):
+func get_dig_position(max_distance: float):
+	# 1. Get the current physics state
+	var space_state = get_world_3d().direct_space_state
+	
+	# 2. Define the start and end points
+	# Start at the camera, end 'max_distance' meters in front of it
+	var start = camera.global_position
+	var end = start + (-camera.global_transform.basis.z * max_distance)
+	
+	# 3. Configure the query
+	var query = PhysicsRayQueryParameters3D.create(start, end)
+	print("query", query)
+	# Optional: Prevent the ray from hitting the player itself
+	query.exclude = [self.get_rid()] 
+	
+	# 4. Cast the ray
+	var result = space_state.intersect_ray(query)
+	
+	# 5. Handle the result
+	if result:
+		# 'position' is the exact Vector3 coordinate of the surface
+		return result.position
+	
+	return null # Hit nothing
+
+
+func try_dig(_voxel_pos: Vector3):
 	print("[PLAYER]::try_dig::is_multiplayer_authority: ", is_multiplayer_authority())
 	if not is_multiplayer_authority():
 		return
 	# The client sends the 'request' to the Server (ID 1)
 	print("[PLAYER]::try_dig::before request_dig")
-	request_dig.rpc_id(1, voxel_pos)
+	var max_distance = 10.0
+	var pos = get_dig_position(max_distance)
+	if not pos:
+		print("[PLAYER]::try_dig:: dig pos not found")
+		return
+	request_dig.rpc_id(1, pos)
 	print("[PLAYER]::try_dig::after request_dig")
 
 @rpc("any_peer", "call_local", "reliable")
@@ -162,6 +193,7 @@ func request_dig(voxel_pos: Vector3):
 	# 2. APPLY TO TERRAIN
 	voxel_tool.mode = VoxelTool.MODE_REMOVE
 	var size :float = 2.0
+	print("[PLAYER]voxel_pos:", voxel_pos)
 	voxel_tool.do_sphere(voxel_pos, size)
 	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
 	
