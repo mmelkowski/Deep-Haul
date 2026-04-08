@@ -61,6 +61,15 @@ func _unhandled_input(event):
 		camera.rotate_x(-event.relative.y * SENSITIVITY)
 		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-90), deg_to_rad(90))
 
+	# TODO remove at some point
+	if Input.is_action_just_pressed("mouse_capture_mode_toggle"):
+		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE: 
+			Input.mouse_mode = Input.MOUSE_MODE_CONFINED
+		elif Input.mouse_mode == Input.MOUSE_MODE_CONFINED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; 
+
 
 func _physics_process(delta):
 	if not is_multiplayer_authority():
@@ -156,7 +165,7 @@ func request_dig(voxel_pos: Vector3):
 	voxel_tool.do_sphere(voxel_pos, size)
 	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
 	
-	# 3. BROADCAST
+	# 3. BROADCAST (for supplementary )
 	confirm_dig.rpc(voxel_pos)
 
 @rpc("authority", "call_local", "reliable")

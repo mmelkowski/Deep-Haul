@@ -11,6 +11,10 @@ script = ExtResource("1_0wfyh")
 
 [node name="world" parent="." unique_id=1630853587 instance=ExtResource("3_sugp2")]
 
+[node name="world_container" type="Node" parent="." unique_id=2082268854]
+
+[node name="characters_container" type="Node" parent="." unique_id=198724552]
+
 [connection signal="pressed" from="MainMenu/host" to="." method="_on_host_pressed"]
 [connection signal="pressed" from="MainMenu/join" to="." method="_on_join_pressed"]
 

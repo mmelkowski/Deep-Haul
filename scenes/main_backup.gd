@@ -4,14 +4,14 @@ extends CanvasLayer
 const IP_ADRESS : String = "127.0.0.1"
 const PORT : int = 1027
 
-
+"""
 func _on_host_pressed() -> void:
 	NetworkManager.host_game()
 
 
 func _on_join_pressed() -> void:
 	NetworkManager.join_game(IP_ADRESS)
-
+"""
 """
 @export var world_scene_path : String # res://scenes/world/world.tscn
 

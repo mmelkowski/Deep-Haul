@@ -9,6 +9,7 @@ const SERVER_PEER_ID = 1
 
 const CharacterScene = preload("res://scenes/player/player.tscn")
 const RemoteCharacterScene = preload("./player/remote_player.tscn")
+const WorldScene = preload("res://scenes/world/world.tscn")
 
 # TODO placeholder to remove
 const RandomTicks = "todo" #= preload("./random_ticks.gd")
@@ -19,6 +20,8 @@ const WaterUpdater = "todo" #= preload("./water.gd")
 @onready var _light : DirectionalLight3D = $world/DirectionalLight3D
 @onready var _terrain : VoxelTerrain = $world/VoxelTerrain
 @onready var _characters_container : Node = $world/Players
+@onready var _world_container: Node = $world_container
+#@onready var _characters_container: Node = $characters_container
 
 var _network_mode := NETWORK_MODE_SINGLEPLAYER
 var _ip := "127.0.0.1"
@@ -108,60 +111,6 @@ func _on_join_pressed() -> void:
 	main_menu.hide()
 	_logger.debug("[MAIN] _on_join_pressed -> end \n")
 
-"""
-func _ready():
-	if _network_mode == NETWORK_MODE_HOST:
-		_logger.prefix = "Server: "
-
-		# Configure multiplayer API as server
-		var peer := ENetMultiplayerPeer.new()
-		var err := peer.create_server(_port, 32, 0, 0, 0)
-		if err != OK:
-			_logger.error(str("Failed to create server peer, error ", err))
-			return
-		var mp := get_tree().get_multiplayer()
-		mp.peer_connected.connect(_on_peer_connected)
-		mp.peer_disconnected.connect(_on_peer_disconnected)
-		mp.multiplayer_peer = peer
-
-		# Configure VoxelTerrain as server
-		var synchronizer := VoxelTerrainMultiplayerSynchronizer.new()
-		_terrain.add_child(synchronizer)
-		
-		_spawn_character(SERVER_PEER_ID, Vector3(0, 64, 0))
-
-	elif _network_mode == NETWORK_MODE_CLIENT:
-		_logger.prefix = "Client: "
-		
-		# Configure multiplayer API as client
-		var peer := ENetMultiplayerPeer.new()
-		var err := peer.create_client(_ip, _port, 0, 0, 0, 0)
-		if err != OK:
-			_logger.error(str("Failed to create client peer, error ", err))
-			return
-		var mp := get_tree().get_multiplayer()
-		mp.connected_to_server.connect(_on_connected_to_server)
-		mp.connection_failed.connect(_on_connection_failed)
-		mp.peer_connected.connect(_on_peer_connected)
-		mp.peer_disconnected.connect(_on_peer_disconnected)
-		mp.server_disconnected.connect(_on_server_disconnected)
-		mp.multiplayer_peer = peer
-
-		# Configure VoxelTerrain as client
-		var synchronizer := VoxelTerrainMultiplayerSynchronizer.new()
-		_terrain.add_child(synchronizer)
-		_terrain.stream = null
-
-	if _network_mode == NETWORK_MODE_HOST or _network_mode == NETWORK_MODE_SINGLEPLAYER:
-		#add_child(RandomTicks.new())
-		
-		#var water_updater := WaterUpdater.new()
-		# Current code grabs this node by name, so must be named for now...
-		#water_updater.name = "Water"
-		#add_child(water_updater)
-		
-		_spawn_character(SERVER_PEER_ID, Vector3(0, 64, 0))
-"""
 
 func _on_connected_to_server():
 	_logger.debug("connected to server")
@@ -285,6 +234,13 @@ func _spawn_remote_character(peer_id: int, pos: Vector3) -> Node3D:
 	_logger.debug("[MAIN] _spawn_remote_character -> end")
 	return character
 
+"""
+func add_world():
+	# function to add the world scene
+	var world_node : Node3D = WorldScene.instantiate()
+	add_child(WorldScene)
+	pass
+"""
 
 @rpc("authority", "call_remote", "reliable", 0)
 func receive_remote_character(peer_id: int, pos: Vector3):
