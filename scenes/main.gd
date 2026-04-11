@@ -32,7 +32,7 @@ var _port := 42069
 # 2025/05/01: had to prefix because Godot now has a Logger class
 class BG_Logger:
 	var prefix := ""
-	
+
 	func debug(msg: String):
 		print(prefix, msg)
 

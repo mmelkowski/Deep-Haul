@@ -41,6 +41,7 @@ func _ready():
 	#print("[PLAYER] :: _ready :: voxel_terrain is ", voxel_terrain)
 	var voxel_terrain = get_tree().get_first_node_in_group("VoxelTerrain")
 	voxel_tool = voxel_terrain.get_voxel_tool()
+	print("[PLAYER] ready:: id: ", multiplayer.get_unique_id(),"::voxel_terrain::", voxel_terrain)
 	
 	# Needed
 	voxel_viewer.set_network_peer_id(multiplayer.get_unique_id())
