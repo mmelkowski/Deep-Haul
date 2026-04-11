@@ -23,9 +23,10 @@ var gravity = 9.8
 @onready var voxel_viewer: VoxelViewer = $VoxelViewer
 
 @export var terrain : NodePath
+@export var prefix : String = ""
 
 # Terrain
-#var voxel_terrain: VoxelTerrain
+var voxel_terrain: VoxelLodTerrain
 var voxel_tool: VoxelTool
 
 func _enter_tree() -> void:
@@ -35,24 +36,32 @@ func _ready():
 	add_to_group("Player")
 
 	camera.current = is_multiplayer_authority()
-
-	#print("[PLAYER] :: _ready :: setting terrain", get_node(terrain))
+	if multiplayer.get_unique_id() == 1:
+		prefix = "Server: "
+	else:
+		prefix = "client: "
 	#var voxel_terrain : VoxelTerrain = get_node(terrain)
-	#print("[PLAYER] :: _ready :: voxel_terrain is ", voxel_terrain)
-	var voxel_terrain = get_tree().get_first_node_in_group("VoxelTerrain")
+	voxel_terrain = get_tree().get_first_node_in_group("VoxelTerrain")
 	voxel_tool = voxel_terrain.get_voxel_tool()
-	print("[PLAYER] ready:: id: ", multiplayer.get_unique_id(),"::voxel_terrain::", voxel_terrain)
-	
+	print(prefix, "[PLAYER] ready:: id: ", multiplayer.get_unique_id(),"::voxel_terrain:: ", type_string(typeof(voxel_terrain)))
+
 	# Needed
 	voxel_viewer.set_network_peer_id(multiplayer.get_unique_id())
 
-	print("[PLAYER] ready, authority: ", is_multiplayer_authority(),
-		  " id: ", multiplayer.get_unique_id())
+	print(prefix, 
+		"[PLAYER] ready, authority: ", is_multiplayer_authority(),
+		" id: ", multiplayer.get_unique_id())
 	
 	# Needed for client by voxel
 	if multiplayer.get_unique_id() == 1:
 		voxel_viewer.requires_data_block_notifications = true
 
+	# if is a remote char
+	if not is_multiplayer_authority():
+		voxel_viewer.requires_visuals = false
+		voxel_viewer.requires_collisions = false
+		voxel_viewer.set_network_peer_id(multiplayer.get_unique_id())
+		voxel_viewer.set_requires_data_block_notifications(true)
 
 func _unhandled_input(event):
 	if not is_multiplayer_authority():
@@ -112,8 +121,7 @@ func _physics_process(delta):
 	if Input.is_action_just_pressed("dig"):
 		#voxel_tool.mode = VoxelTool.MODE_REMOVE
 		#voxel_tool.do_sphere(dig_marker.global_position, 2.0)
-		print("[PLAYER]::dig_marker.global_position::", dig_marker.global_position, type_string(typeof(dig_marker.global_position)))
-		try_dig(dig_marker.global_position)
+		try_dig()
 		
 
 	elif Input.is_action_just_pressed("quit"):
@@ -154,7 +162,6 @@ func get_dig_position(max_distance: float):
 	
 	# 3. Configure the query
 	var query = PhysicsRayQueryParameters3D.create(start, end)
-	print("query", query)
 	# Optional: Prevent the ray from hitting the player itself
 	query.exclude = [self.get_rid()] 
 	
@@ -169,23 +176,25 @@ func get_dig_position(max_distance: float):
 	return null # Hit nothing
 
 
-func try_dig(_voxel_pos: Vector3):
-	print("[PLAYER]::try_dig::is_multiplayer_authority: ", is_multiplayer_authority())
+func try_dig():
 	if not is_multiplayer_authority():
 		return
-	# The client sends the 'request' to the Server (ID 1)
-	print("[PLAYER]::try_dig::before request_dig")
 	var max_distance = 10.0
+	# Get raycast intersect camera and world
 	var pos = get_dig_position(max_distance)
 	if not pos:
-		print("[PLAYER]::try_dig:: dig pos not found")
+		print(prefix, "[PLAYER]::try_dig:: dig pos not found")
 		return
-	request_dig.rpc_id(1, pos)
-	print("[PLAYER]::try_dig::after request_dig")
+
+	# Convert to local space due to scaling the voxel terrain
+	var local_pos = voxel_terrain.to_local(pos)
+
+	# The client sends the 'request' to the Server (ID 1)
+	request_dig.rpc_id(1, local_pos)
+
 
 @rpc("any_peer", "call_local", "reliable")
 func request_dig(voxel_pos: Vector3):
-	print("[PLAYER]::request_dig::multiplayer.is_server(): ", multiplayer.is_server())
 	# 1. VALIDATION
 	# This runs ONLY on the Server
 	if not multiplayer.is_server():
@@ -193,17 +202,18 @@ func request_dig(voxel_pos: Vector3):
 	
 	# 2. APPLY TO TERRAIN
 	voxel_tool.mode = VoxelTool.MODE_REMOVE
-	var size :float = 2.0
-	print("[PLAYER]voxel_pos:", voxel_pos)
+	var size :float = 2.0  # TODO change size of hole and grid size
+	print(voxel_pos)
 	voxel_tool.do_sphere(voxel_pos, size)
 	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
 	
 	# 3. BROADCAST (for supplementary )
-	confirm_dig.rpc(voxel_pos)
-
+	#confirm_dig.rpc(voxel_pos)
+"""
 @rpc("authority", "call_local", "reliable")
 func confirm_dig(voxel_pos: Vector3i):
 	# This runs on EVERYONE (Host and all Clients)
 	# Use this to play a particle effect or sound at the location
-	print(voxel_pos)
-	
+	pass
+	#print(voxel_pos)
+"""

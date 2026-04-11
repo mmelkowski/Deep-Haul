@@ -18,7 +18,7 @@ const WaterUpdater = "todo" #= preload("./water.gd")
 @onready var main_menu: CanvasLayer = $MainMenu
 
 @onready var _light : DirectionalLight3D = $world/DirectionalLight3D
-@onready var _terrain : VoxelTerrain = $world/VoxelTerrain
+@onready var _terrain : VoxelLodTerrain = $world/VoxelTerrain
 @onready var _characters_container : Node = $world/Players
 @onready var _world_container: Node = $world_container
 #@onready var _characters_container: Node = $characters_container
@@ -28,21 +28,18 @@ var _ip := "127.0.0.1"
 var _port := 42069
 
 # Initially needed because when running multiple instances in the editor, Godot is mixing up the
-# outputs of server and clients in the same output console...
-# 2025/05/01: had to prefix because Godot now has a Logger class
+# outputs of server and clients in the same output console.
 class BG_Logger:
 	var prefix := ""
-
 	func debug(msg: String):
 		print(prefix, msg)
-
 	func error(msg: String):
 		push_error(prefix, msg)
 
 
 var _logger := BG_Logger.new()
 
-func get_terrain() -> VoxelTerrain:
+func get_terrain() -> VoxelLodTerrain:
 	return _terrain
 
 func get_network_mode() -> int:
@@ -81,7 +78,7 @@ func _on_host_pressed() -> void:
 	_spawn_character(SERVER_PEER_ID, Vector3(0, 8, 0))
 	
 	main_menu.hide()
-	_logger.debug("[MAIN] _on_host_pressed -> end")
+	_logger.debug("[MAIN] _on_host_pressed -> end \n")
 
 
 func _on_join_pressed() -> void:
@@ -119,8 +116,7 @@ func _on_connection_failed():
 	_logger.debug("Connection failed")
 
 func _on_peer_connected(new_peer_id: int):
-	_logger.debug(str("[MAIN]::_on_peer_connected:: peer ", new_peer_id,
-	 " connected", " :: _network_mode is ", _network_mode))
+	_logger.debug(str("[MAIN]::_on_peer_connected:: peer ", new_peer_id," :: _network_mode is ", _network_mode))
 	
 	if _network_mode == NETWORK_MODE_HOST:
 		_logger.debug("[MAIN]::_on_peer_connected:: in _network_mode == NETWORK_MODE_HOST")
@@ -193,10 +189,12 @@ func _spawn_character(peer_id: int, pos: Vector3) -> Node3D:
 	if _characters_container.has_node(node_name):
 		_logger.error(str("Character ", peer_id, " already created"))
 		return null
+
 	var character : Node3D = CharacterScene.instantiate()
 	character.name = node_name
 	character.position = pos
-	print("[MAIN] :: _spawn_character :: setting terrain")
+
+	_logger.debug("[MAIN] :: _spawn_character :: setting terrain")
 	character.terrain = get_terrain().get_path()
 	_characters_container.add_child(character)
 

@@ -1,9 +1,9 @@
-extends VoxelTerrain
+extends VoxelLodTerrain
 
 func _ready():
 	# Must be called before terrain processes
-	area_edit_notification_enabled = true
-
+	#area_edit_notification_enabled = true
+	pass
 """
 func _on_area_edited(origin: Vector3i, size: Vector3i):
 	if not multiplayer.is_server():
