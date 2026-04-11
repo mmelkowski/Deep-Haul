@@ -17,13 +17,18 @@ const FOV_CHANGE = 1.5
 
 var gravity = 9.8
 
+# dig var
+var dig_size :float = 1.5  # TODO change size of hole and grid size
+var max_distance = 3.0  # maximum dig location from player
+
+# Node var
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var dig_marker: Marker3D = $Head/Camera3D/DigMarker
 @onready var voxel_viewer: VoxelViewer = $VoxelViewer
 
 @export var terrain : NodePath
-@export var prefix : String = ""
+@export var prefix : String = ""  # added in front of print to debug client/server log
 
 # Terrain
 var voxel_terrain: VoxelLodTerrain
@@ -66,6 +71,7 @@ func _ready():
 func _unhandled_input(event):
 	if not is_multiplayer_authority():
 		return  # only handle input for owned player
+
 	if event is InputEventMouseMotion:
 		head.rotate_y(-event.relative.x * SENSITIVITY)
 		camera.rotate_x(-event.relative.y * SENSITIVITY)
@@ -151,7 +157,7 @@ func _headbob(time) -> Vector3:
 	return pos
 
 
-func get_dig_position(max_distance: float):
+func get_dig_position():
 	# 1. Get the current physics state
 	var space_state = get_world_3d().direct_space_state
 	
@@ -179,9 +185,9 @@ func get_dig_position(max_distance: float):
 func try_dig():
 	if not is_multiplayer_authority():
 		return
-	var max_distance = 10.0
+	
 	# Get raycast intersect camera and world
-	var pos = get_dig_position(max_distance)
+	var pos = get_dig_position()
 	if not pos:
 		print(prefix, "[PLAYER]::try_dig:: dig pos not found")
 		return
@@ -202,9 +208,9 @@ func request_dig(voxel_pos: Vector3):
 	
 	# 2. APPLY TO TERRAIN
 	voxel_tool.mode = VoxelTool.MODE_REMOVE
-	var size :float = 2.0  # TODO change size of hole and grid size
+
 	print(voxel_pos)
-	voxel_tool.do_sphere(voxel_pos, size)
+	voxel_tool.do_sphere(voxel_pos, dig_size)
 	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
 	
 	# 3. BROADCAST (for supplementary )

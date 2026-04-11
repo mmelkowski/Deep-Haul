@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://c5ap5qse3f1j2" path="res://scenes/world/world.gd" id="1_1fp7r"]
 [ext_resource type="Shader" uid="uid://dlrbsht4cxmx0" path="res://scenes/world/world.gdshader" id="2_1fp7r"]
 [ext_resource type="Texture2D" uid="uid://bnwnhurmgvsac" path="res://resources/materials/world_floor/textures/Rock12_col.jpg" id="3_t5ptc"]
-[ext_resource type="Script" uid="uid://bwgsrvmua88ur" path="res://scripts/terrain_server.gd" id="4_6m72w"]
 [ext_resource type="Texture2D" uid="uid://bxu2roe7f7c56" path="res://resources/materials/world_floor/textures/Rock12_nrm.jpg" id="4_bq33v"]
 [ext_resource type="Texture2D" uid="uid://dnlutllndm37l" path="res://resources/materials/world_floor/textures/Rock12_AO.jpg" id="4_j2gmx"]
 [ext_resource type="Texture2D" uid="uid://ccmajbs40pc8h" path="res://resources/materials/world_floor/textures/Rock12_rgh.jpg" id="5_j2gmx"]
@@ -33,7 +32,7 @@ shader_parameter/texture_scale = 0.5
 shader_parameter/blend_sharpness = 4.0
 shader_parameter/random_rotation_strength = 1.0
 
-[sub_resource type="VoxelGeneratorFlat" id="VoxelGeneratorFlat_1fp7r"]
+[sub_resource type="VoxelGeneratorFlat" id="VoxelGeneratorFlat_t5ptc"]
 
 [sub_resource type="VoxelMesherTransvoxel" id="VoxelMesherTransvoxel_6m72w"]
 
@@ -52,10 +51,10 @@ environment = SubResource("Environment_1fp7r")
 
 [node name="VoxelTerrain" type="VoxelLodTerrain" parent="." unique_id=1613510674 groups=["VoxelTerrain"]]
 material = SubResource("ShaderMaterial_6m72w")
-generator = SubResource("VoxelGeneratorFlat_1fp7r")
+run_stream_in_editor = false
+generator = SubResource("VoxelGeneratorFlat_t5ptc")
 mesher = SubResource("VoxelMesherTransvoxel_6m72w")
 unique_name_in_owner = true
-script = ExtResource("4_6m72w")
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=523657587]
 _spawnable_scenes = PackedStringArray("uid://dfvka01ff0s21")

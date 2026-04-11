@@ -20,7 +20,7 @@ const WaterUpdater = "todo" #= preload("./water.gd")
 @onready var _light : DirectionalLight3D = $world/DirectionalLight3D
 @onready var _terrain : VoxelLodTerrain = $world/VoxelTerrain
 @onready var _characters_container : Node = $world/Players
-@onready var _world_container: Node = $world_container
+#@onready var _world_container: Node = $world_container
 #@onready var _characters_container: Node = $characters_container
 
 var _network_mode := NETWORK_MODE_SINGLEPLAYER

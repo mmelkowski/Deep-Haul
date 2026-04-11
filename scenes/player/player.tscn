@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dfvka01ff0s21"]
 
 [ext_resource type="Script" uid="uid://2hfnv5fjgwgq" path="res://scenes/player/player.gd" id="1_8afob"]
+[ext_resource type="PackedScene" uid="uid://cm2ny37rnsa18" path="res://scenes/ui/player_ui.tscn" id="2_dovo2"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_8afob"]
 
@@ -25,6 +26,8 @@ properties/3/replication_mode = 1
 
 [node name="Player" type="CharacterBody3D" unique_id=2146383917]
 script = ExtResource("1_8afob")
+
+[node name="PlayerUi" parent="." unique_id=803222405 instance=ExtResource("2_dovo2")]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1855993972]
 transform = Transform3D(0.998912, -0.046635732, 0, 0.046635732, 0.998912, 0, 0, 0, 1, 0, 1, 0)
