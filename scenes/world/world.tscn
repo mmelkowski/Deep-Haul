@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bxu2roe7f7c56" path="res://resources/materials/world_floor/textures/Rock12_nrm.jpg" id="4_bq33v"]
 [ext_resource type="Texture2D" uid="uid://dnlutllndm37l" path="res://resources/materials/world_floor/textures/Rock12_AO.jpg" id="4_j2gmx"]
 [ext_resource type="Texture2D" uid="uid://ccmajbs40pc8h" path="res://resources/materials/world_floor/textures/Rock12_rgh.jpg" id="5_j2gmx"]
+[ext_resource type="PackedScene" uid="uid://d2dx3d8vyj8ha" path="res://scenes/world/cave_generator.tscn" id="7_bq33v"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_dphjl"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -17,7 +18,6 @@ sky_material = SubResource("ProceduralSkyMaterial_dphjl")
 [sub_resource type="Environment" id="Environment_1fp7r"]
 background_mode = 2
 sky = SubResource("Sky_sl2e5")
-tonemap_mode = 2
 glow_enabled = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6m72w"]
@@ -93,3 +93,5 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, -
 material_override = SubResource("StandardMaterial3D_1fp7r")
 use_collision = true
 size = Vector3(20, 1, 20)
+
+[node name="CaveGenerator" parent="." unique_id=311962969 instance=ExtResource("7_bq33v")]

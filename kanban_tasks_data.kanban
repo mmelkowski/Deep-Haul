@@ -10,7 +10,11 @@
 		{
 			"uuid": "35c86d8e-9e3b-480f-98d8-538569c4da7a",
 			"title": "Todo",
-			"tasks": []
+			"tasks": [
+				"14ba752f-2af9-40bf-9790-28d9d9d28f55",
+				"cc8cb25c-e906-421b-982f-be8e301d16e0",
+				"1a64fe5c-c858-42fe-8758-601ef4e7849e"
+			]
 		},
 		{
 			"uuid": "470a51b3-1f15-4e61-81ee-c6d00ea7d00f",
@@ -23,7 +27,29 @@
 			"tasks": []
 		}
 	],
-	"tasks": [],
+	"tasks": [
+		{
+			"uuid": "14ba752f-2af9-40bf-9790-28d9d9d28f55",
+			"title": "Generation de cave",
+			"description": "www.youtube.com/watch?v=Vh7wgvHZQBg",
+			"category": "509940af-8d02-4c93-bc6a-15761e85f282",
+			"steps": []
+		},
+		{
+			"uuid": "cc8cb25c-e906-421b-982f-be8e301d16e0",
+			"title": "Player model & animation",
+			"description": "",
+			"category": "509940af-8d02-4c93-bc6a-15761e85f282",
+			"steps": []
+		},
+		{
+			"uuid": "1a64fe5c-c858-42fe-8758-601ef4e7849e",
+			"title": "low poly shaderMaterial for world floor",
+			"description": "",
+			"category": "509940af-8d02-4c93-bc6a-15761e85f282",
+			"steps": []
+		}
+	],
 	"layout": {
 		"columns": [
 			[

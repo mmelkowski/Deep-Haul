@@ -18,7 +18,7 @@ const FOV_CHANGE = 1.5
 var gravity = 9.8
 
 # dig var
-var dig_size :float = 1.5  # TODO change size of hole and grid size
+var dig_size :float = 3.0 #1.5  # TODO change size of hole and grid size
 var max_distance = 3.0  # maximum dig location from player
 
 # Node var
@@ -167,6 +167,7 @@ func get_dig_position():
 	var end = start + (-camera.global_transform.basis.z * max_distance)
 	
 	# 3. Configure the query
+	# TODO look into voxel_tool.raycast --> might be a better tool
 	var query = PhysicsRayQueryParameters3D.create(start, end)
 	# Optional: Prevent the ray from hitting the player itself
 	query.exclude = [self.get_rid()] 
@@ -182,6 +183,15 @@ func get_dig_position():
 	return null # Hit nothing
 
 
+func get_dig_position_voxeltool():
+	# TODO might work but now show way off position 
+	var start = camera.global_position
+	var end = start + (-camera.global_transform.basis.z * max_distance)
+	var raycast_result : VoxelRaycastResult = voxel_tool.raycast(start, end, max_distance)
+	if raycast_result:
+		return raycast_result.position
+	return null
+
 func try_dig():
 	if not is_multiplayer_authority():
 		return
@@ -196,11 +206,11 @@ func try_dig():
 	var local_pos = voxel_terrain.to_local(pos)
 
 	# The client sends the 'request' to the Server (ID 1)
-	request_dig.rpc_id(1, local_pos)
+	request_dig.rpc_id(1, local_pos, dig_size)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func request_dig(voxel_pos: Vector3):
+func request_dig(voxel_pos: Vector3, req_dig_size:float):
 	# 1. VALIDATION
 	# This runs ONLY on the Server
 	if not multiplayer.is_server():
@@ -209,8 +219,7 @@ func request_dig(voxel_pos: Vector3):
 	# 2. APPLY TO TERRAIN
 	voxel_tool.mode = VoxelTool.MODE_REMOVE
 
-	print(voxel_pos)
-	voxel_tool.do_sphere(voxel_pos, dig_size)
+	voxel_tool.do_sphere(voxel_pos, req_dig_size)
 	#voxel_tool.do_sphere(dig_marker.global_position, 2.0)z
 	
 	# 3. BROADCAST (for supplementary )

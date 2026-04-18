@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d2dx3d8vyj8ha"]
+
+[ext_resource type="Script" uid="uid://cnvm1qdt1xgqp" path="res://scenes/world/cave_generator.gd" id="1_avwnf"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_avwnf"]
+albedo_color = Color(1, 0.3372549, 1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_g1yid"]
+material = SubResource("StandardMaterial3D_avwnf")
+
+[node name="CaveGenerator" type="Node3D" unique_id=311962969 node_paths=PackedStringArray("generation_start_marker")]
+script = ExtResource("1_avwnf")
+generation_start_marker = NodePath("StartMarker")
+
+[node name="StartMarker" type="Marker3D" parent="." unique_id=31520925]
+
+[node name="CurrentWalker" type="MeshInstance3D" parent="." unique_id=1964354756]
+mesh = SubResource("SphereMesh_g1yid")
+
+[node name="DebugRaycast" type="RayCast3D" parent="CurrentWalker" unique_id=1013570781]
